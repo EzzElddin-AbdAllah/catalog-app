@@ -1,3 +1,6 @@
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { memo } from "react";
 import type { Item } from "../types/Item";
 
 interface ItemCardProps {
@@ -6,36 +9,69 @@ interface ItemCardProps {
   onToggleFavorite: (id: number) => void;
 }
 
-const ItemCard = ({ item, isFavorite, onToggleFavorite }: ItemCardProps) => {
-  return (
-    <div className="bg-gray-800 rounded-lg p-4 hover:bg-gray-700 transition">
-      <div className="flex justify-between items-start mb-2">
-        <h3 className="text-lg font-semibold text-gray-100">{item.name}</h3>
-        <button
-          onClick={() => onToggleFavorite(item.id)}
-          className={`text-2xl hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-blue-500 rounded ${
-            isFavorite ? "text-yellow-400" : "text-gray-500"
-          }`}
-          aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
-          aria-pressed={isFavorite}
-        >
-          {isFavorite ? "★" : "☆"}
-        </button>
-      </div>
-      <p className="text-sm text-gray-400 mb-2">{item.category}</p>
-      <div className="flex justify-between items-center">
-        <span className="text-xl font-medium text-blue-400">
-          ${item.price.toFixed(2)}
-        </span>
-        <div className="flex items-center">
-          <span className="text-yellow-400 mr-1">★</span>
-          <span className="text-sm text-gray-200">
-            {item.rating.toFixed(1)}
+const ItemCard = memo(
+  ({ item, isFavorite, onToggleFavorite }: ItemCardProps) => {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging,
+    } = useSortable({ id: item.id });
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        {...attributes}
+        {...listeners}
+        className={`p-4 bg-gray-800 rounded-lg hover:bg-gray-700 cursor-grab active:cursor-grabbing select-none ${
+          isDragging ? "" : "transition"
+        }`}>
+        <div className="flex items-start justify-between mb-2">
+          <div className="flex items-start flex-1 gap-2">
+            <h3 className="text-lg font-semibold text-gray-100">{item.name}</h3>
+          </div>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite(item.id);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={`text-2xl hover:scale-110 transition-transform cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 rounded ${
+              isFavorite ? "text-yellow-400" : "text-gray-500"
+            }`}
+            aria-label={
+              isFavorite ? "Remove from favorites" : "Add to favorites"
+            }
+            aria-pressed={isFavorite}>
+            {isFavorite ? "★" : "☆"}
+          </button>
+        </div>
+        <p className="mb-2 text-sm text-gray-400">{item.category}</p>
+        <div className="flex items-center justify-between">
+          <span className="text-xl font-medium text-blue-400">
+            ${item.price.toFixed(2)}
           </span>
+          <div className="flex items-center">
+            <span className="mr-1 text-yellow-400">★</span>
+            <span className="text-sm text-gray-200">
+              {item.rating.toFixed(1)}
+            </span>
+          </div>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  }
+);
+
+ItemCard.displayName = "ItemCard";
 
 export default ItemCard;

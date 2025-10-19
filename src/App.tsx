@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import CategoryFilter from "./components/CategoryFilter";
 import FavoritesToggle from "./components/FavoritesToggle";
 import ItemList from "./components/ItemList";
 import SearchBar from "./components/SearchBar";
 import SortControls from "./components/SortControls";
+import { useDragAndDrop } from "./hooks/useDragAndDrop";
 import { useFavorites } from "./hooks/useFavorites";
 import { useItems } from "./hooks/useItems";
 import { useSearch } from "./hooks/useSearch";
 import { useSort } from "./hooks/useSort";
+import type { Item } from "./types/Item";
 
 function App() {
   const { items, isLoading, error } = useItems();
@@ -15,8 +17,11 @@ function App() {
   const [sortKey, setSortKey] = useState<"price" | "rating" | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const [itemsOrder, setItemsOrder] = useState<Item[]>([]);
 
   const { favorites, toggleFavorite } = useFavorites();
+
+  const currentItems = itemsOrder.length > 0 ? itemsOrder : items;
 
   const {
     searchQuery,
@@ -25,7 +30,7 @@ function App() {
     isCategoryLoading,
     filteredItems,
   } = useSearch({
-    items,
+    items: currentItems,
     selectedCategory,
   });
 
@@ -37,6 +42,15 @@ function App() {
     sortDirection,
   });
 
+  const handleReorder = useCallback((newItems: Item[]) => {
+    setItemsOrder(newItems);
+  }, []);
+
+  const { handleDragEnd, sensors, collisionDetection } = useDragAndDrop({
+    items: sortedItems,
+    onReorder: handleReorder,
+  });
+
   const handleSort = (key: "price" | "rating") => {
     if (sortKey === key) {
       setSortDirection(sortDirection === "asc" ? "desc" : "asc");
@@ -44,11 +58,15 @@ function App() {
       setSortKey(key);
       setSortDirection("asc");
     }
+
+    setItemsOrder([]);
   };
 
   const handleClearSort = () => {
     setSortKey(null);
     setSortDirection("asc");
+
+    setItemsOrder([]);
   };
 
   return (
@@ -118,12 +136,36 @@ function App() {
               ))}
             </div>
           ) : (
-            <ItemList
-              items={sortedItems}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-              showFavoritesOnly={showFavoritesOnly}
-            />
+            <>
+              {/* Drag and Drop Instructions */}
+              <div className="p-3 mb-4 border rounded-lg bg-blue-900/20 border-blue-500/30">
+                <p className="text-sm text-blue-300">
+                  {sortKey ? (
+                    <>
+                      <span className="font-medium">💡 Tip:</span> Drag and drop
+                      is disabled when sorting is active. Clear the sort to
+                      reorder items by dragging.
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-medium">💡 Tip:</span> You can drag
+                      and drop cards to reorder them. Click and drag any card to
+                      move it around!
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <ItemList
+                items={sortedItems}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+                showFavoritesOnly={showFavoritesOnly}
+                onDragEnd={handleDragEnd}
+                sensors={sensors}
+                collisionDetection={collisionDetection}
+              />
+            </>
           )}
         </main>
       </div>

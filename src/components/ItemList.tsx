@@ -1,3 +1,12 @@
+import type {
+  CollisionDetection,
+  DragEndEvent,
+  SensorDescriptor,
+  SensorOptions,
+} from "@dnd-kit/core";
+import { DndContext } from "@dnd-kit/core";
+import { SortableContext, rectSortingStrategy } from "@dnd-kit/sortable";
+import { useMemo } from "react";
 import type { Item } from "../types/Item";
 import ItemCard from "./ItemCard";
 
@@ -6,6 +15,9 @@ interface ItemListProps {
   favorites: Set<number>;
   onToggleFavorite: (id: number) => void;
   showFavoritesOnly?: boolean;
+  onDragEnd?: (event: DragEndEvent) => void;
+  sensors?: SensorDescriptor<SensorOptions>[];
+  collisionDetection?: CollisionDetection;
 }
 
 const ItemList = ({
@@ -13,10 +25,19 @@ const ItemList = ({
   favorites,
   onToggleFavorite,
   showFavoritesOnly = false,
+  onDragEnd,
+  sensors,
+  collisionDetection,
 }: ItemListProps) => {
-  const displayItems = showFavoritesOnly
-    ? items.filter((item) => favorites.has(item.id))
-    : items;
+  const displayItems = useMemo(() => {
+    return showFavoritesOnly
+      ? items.filter((item) => favorites.has(item.id))
+      : items;
+  }, [items, favorites, showFavoritesOnly]);
+
+  const itemIds = useMemo(() => {
+    return displayItems.map((item) => item.id);
+  }, [displayItems]);
 
   if (showFavoritesOnly && displayItems.length === 0) {
     return (
@@ -38,7 +59,7 @@ const ItemList = ({
     );
   }
 
-  return (
+  const gridContent = (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
       {displayItems.map((item) => (
         <ItemCard
@@ -50,6 +71,21 @@ const ItemList = ({
       ))}
     </div>
   );
+
+  if (onDragEnd) {
+    return (
+      <DndContext
+        onDragEnd={onDragEnd}
+        sensors={sensors}
+        collisionDetection={collisionDetection}>
+        <SortableContext items={itemIds} strategy={rectSortingStrategy}>
+          {gridContent}
+        </SortableContext>
+      </DndContext>
+    );
+  }
+
+  return gridContent;
 };
 
 export default ItemList;
