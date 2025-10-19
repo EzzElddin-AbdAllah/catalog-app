@@ -6,6 +6,7 @@ import SearchBar from "./components/SearchBar";
 import SortControls from "./components/SortControls";
 import { useItems } from "./hooks/useItems";
 import { useSearch } from "./hooks/useSearch";
+import { useSort } from "./hooks/useSort";
 
 function App() {
   const { items, isLoading, error } = useItems();
@@ -27,6 +28,12 @@ function App() {
   });
 
   const categories = Array.from(new Set(items.map((item) => item.category)));
+
+  const { sortedItems } = useSort({
+    items: filteredItems,
+    sortKey,
+    sortDirection,
+  });
 
   const handleToggleFavorite = (id: number) => {
     const newFavorites = new Set(favorites);
@@ -121,7 +128,7 @@ function App() {
             </div>
           ) : (
             <ItemList
-              items={filteredItems}
+              items={sortedItems}
               favorites={favorites}
               onToggleFavorite={handleToggleFavorite}
             />
