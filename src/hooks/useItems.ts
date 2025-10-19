@@ -32,7 +32,7 @@ export const useItems = ({ settings }: UseItemsProps = {}): UseItemsReturn => {
         const delay = shouldDelay ? Math.floor(Math.random() * 2000) + 1000 : 0;
 
         const [response] = await Promise.all([
-          fetch("/src/data/items.json"),
+          fetch("/data/items.json"),
           new Promise((resolve) => setTimeout(resolve, delay)),
         ]);
 
