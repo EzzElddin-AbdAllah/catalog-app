@@ -8,6 +8,7 @@ import { memo } from "react";
 import type { Item } from "../types/Item";
 import ItemList from "./ItemList";
 import Pagination from "./Pagination";
+import SkeletonCard from "./SkeletonCard";
 
 interface CatalogMainProps {
   items: Item[];
@@ -69,49 +70,34 @@ const CatalogMain = memo(
           </div>
         )}
 
+        {/* Drag and Drop Instructions - Always visible */}
+        <div className="p-3 mb-4 border rounded-lg bg-blue-900/20 border-blue-500/30">
+          <p className="text-sm text-blue-300">
+            {sortKey ? (
+              <>
+                <span className="font-medium">💡 Tip:</span> Drag and drop is
+                disabled when sorting is active. Clear the sort to reorder items
+                by dragging.
+              </>
+            ) : (
+              <>
+                <span className="font-medium">💡 Tip:</span> You can drag and
+                drop cards to reorder them. Click and drag any card to move it
+                around!
+              </>
+            )}
+          </p>
+        </div>
+
         {/* Loading State */}
         {isLoading || isSearching || isCategoryLoading ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {[...Array(8)].map((_, i) => (
-              <div
-                key={i}
-                className="p-4 transition bg-gray-800 rounded-lg animate-pulse">
-                <div className="flex items-start justify-between my-2">
-                  <div className="w-3/4 bg-gray-700 rounded h-7"></div>
-                  <div className="w-8 h-8 bg-gray-700 rounded"></div>
-                </div>
-                <div className="w-1/2 h-4 mb-2 bg-gray-700 rounded"></div>
-                <div className="flex items-center justify-between">
-                  <div className="w-20 h-6 bg-gray-700 rounded"></div>
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 mr-1 bg-gray-700 rounded"></div>
-                    <div className="w-8 h-4 bg-gray-700 rounded"></div>
-                  </div>
-                </div>
-              </div>
+              <SkeletonCard key={i} />
             ))}
           </div>
         ) : (
           <>
-            {/* Drag and Drop Instructions */}
-            <div className="p-3 mb-4 border rounded-lg bg-blue-900/20 border-blue-500/30">
-              <p className="text-sm text-blue-300">
-                {sortKey ? (
-                  <>
-                    <span className="font-medium">💡 Tip:</span> Drag and drop
-                    is disabled when sorting is active. Clear the sort to
-                    reorder items by dragging.
-                  </>
-                ) : (
-                  <>
-                    <span className="font-medium">💡 Tip:</span> You can drag
-                    and drop cards to reorder them. Click and drag any card to
-                    move it around!
-                  </>
-                )}
-              </p>
-            </div>
-
             <ItemList
               items={items}
               favorites={favorites}
