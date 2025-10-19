@@ -5,19 +5,26 @@ import ItemList from "./components/ItemList";
 import SearchBar from "./components/SearchBar";
 import SortControls from "./components/SortControls";
 import { useItems } from "./hooks/useItems";
-
-type SortKey = "price" | "rating" | null;
-type SortDirection = "asc" | "desc";
+import { useSearch } from "./hooks/useSearch";
 
 function App() {
   const { items, isLoading, error } = useItems();
-
-  const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [sortKey, setSortKey] = useState<SortKey>(null);
-  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const [sortKey, setSortKey] = useState<"price" | "rating" | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [favorites, setFavorites] = useState<Set<number>>(new Set());
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+
+  const {
+    searchQuery,
+    setSearchQuery,
+    isSearching,
+    isCategoryLoading,
+    filteredItems,
+  } = useSearch({
+    items,
+    selectedCategory,
+  });
 
   const categories = Array.from(new Set(items.map((item) => item.category)));
 
@@ -90,14 +97,14 @@ function App() {
           )}
 
           {/* Loading State */}
-          {isLoading ? (
+          {isLoading || isSearching || isCategoryLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {[...Array(8)].map((_, i) => (
                 <div
                   key={i}
-                  className="bg-gray-800 rounded-lg p-4 hover:bg-gray-700 transition animate-pulse"
+                  className="bg-gray-800 rounded-lg p-4 transition animate-pulse"
                 >
-                  <div className="flex justify-between items-start mb-2">
+                  <div className="flex justify-between items-start my-2">
                     <div className="h-7 bg-gray-700 rounded w-3/4"></div>
                     <div className="h-8 w-8 bg-gray-700 rounded"></div>
                   </div>
@@ -114,7 +121,7 @@ function App() {
             </div>
           ) : (
             <ItemList
-              items={items}
+              items={filteredItems}
               favorites={favorites}
               onToggleFavorite={handleToggleFavorite}
             />
