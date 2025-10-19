@@ -29,39 +29,25 @@ const ItemList = ({
   sensors,
   collisionDetection,
 }: ItemListProps) => {
-  const displayItems = useMemo(() => {
-    return showFavoritesOnly
-      ? items.filter((item) => favorites.has(item.id))
-      : items;
-  }, [items, favorites, showFavoritesOnly]);
-
   const itemIds = useMemo(() => {
-    return displayItems.map((item) => item.id);
-  }, [displayItems]);
+    return items.map((item) => item.id);
+  }, [items]);
 
-  if (showFavoritesOnly && displayItems.length === 0) {
+  if (items.length === 0) {
     return (
       <div className="p-8 text-center bg-gray-800 rounded-lg">
         <p className="text-lg text-gray-400">
-          No favorites yet - click the star to add items to your favorites
-        </p>
-      </div>
-    );
-  }
-
-  if (displayItems.length === 0) {
-    return (
-      <div className="p-8 text-center bg-gray-800 rounded-lg">
-        <p className="text-lg text-gray-400">
-          No items match your search criteria
+          {showFavoritesOnly
+            ? "No favorites yet - click the star to add items to your favorites"
+            : "No items match your search criteria"}
         </p>
       </div>
     );
   }
 
   const gridContent = (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-      {displayItems.map((item) => (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 min-h-[320px]">
+      {items.map((item) => (
         <ItemCard
           key={item.id}
           item={item}

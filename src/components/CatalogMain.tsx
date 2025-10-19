@@ -7,6 +7,7 @@ import type {
 import { memo } from "react";
 import type { Item } from "../types/Item";
 import ItemList from "./ItemList";
+import Pagination from "./Pagination";
 
 interface CatalogMainProps {
   items: Item[];
@@ -21,6 +22,16 @@ interface CatalogMainProps {
   isCategoryLoading: boolean;
   error: string | null;
   sortKey: "price" | "rating" | null;
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  startIndex: number;
+  endIndex: number;
+  onPageChange: (page: number) => void;
+  onNextPage: () => void;
+  onPrevPage: () => void;
+  canGoNext: boolean;
+  canGoPrev: boolean;
 }
 
 const CatalogMain = memo(
@@ -37,6 +48,16 @@ const CatalogMain = memo(
     isCategoryLoading,
     error,
     sortKey,
+    currentPage,
+    totalPages,
+    totalItems,
+    startIndex,
+    endIndex,
+    onPageChange,
+    onNextPage,
+    onPrevPage,
+    canGoNext,
+    canGoPrev,
   }: CatalogMainProps) => {
     return (
       <main>
@@ -99,6 +120,19 @@ const CatalogMain = memo(
               onDragEnd={onDragEnd}
               sensors={sensors}
               collisionDetection={collisionDetection}
+            />
+
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              startIndex={startIndex}
+              endIndex={endIndex}
+              onPageChange={onPageChange}
+              onNextPage={onNextPage}
+              onPrevPage={onPrevPage}
+              canGoNext={canGoNext}
+              canGoPrev={canGoPrev}
             />
           </>
         )}

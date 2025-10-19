@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import CatalogHeader from "./components/CatalogHeader";
 import CatalogMain from "./components/CatalogMain";
 import { useDragAndDrop } from "./hooks/useDragAndDrop";
 import { useFavorites } from "./hooks/useFavorites";
 import { useItems } from "./hooks/useItems";
+import { usePagination } from "./hooks/usePagination";
 import { useSearch } from "./hooks/useSearch";
 import { useSort } from "./hooks/useSort";
 import type { Item } from "./types/Item";
@@ -39,12 +40,46 @@ function App() {
     sortDirection,
   });
 
-  const handleReorder = useCallback((newItems: Item[]) => {
-    setItemsOrder(newItems);
-  }, []);
+  const itemsForPagination = useMemo(() => {
+    return showFavoritesOnly
+      ? sortedItems.filter((item) => favorites.has(item.id))
+      : sortedItems;
+  }, [sortedItems, showFavoritesOnly, favorites]);
+
+  const {
+    currentPage,
+    totalPages,
+    paginatedItems,
+    goToPage,
+    nextPage,
+    prevPage,
+    canGoNext,
+    canGoPrev,
+    startIndex,
+    endIndex,
+    totalItems,
+  } = usePagination({
+    items: itemsForPagination,
+    itemsPerPage: 8,
+  });
+
+  const handleReorder = useCallback(
+    (reorderedPageItems: Item[]) => {
+      const pageStartIndex = (currentPage - 1) * 8;
+
+      const filteredDataset = [...itemsForPagination];
+
+      reorderedPageItems.forEach((item, index) => {
+        filteredDataset[pageStartIndex + index] = item;
+      });
+
+      setItemsOrder(filteredDataset);
+    },
+    [itemsForPagination, currentPage]
+  );
 
   const { handleDragEnd, sensors, collisionDetection } = useDragAndDrop({
-    items: sortedItems,
+    items: paginatedItems,
     onReorder: handleReorder,
   });
 
@@ -90,7 +125,7 @@ function App() {
         />
 
         <CatalogMain
-          items={sortedItems}
+          items={paginatedItems}
           favorites={favorites}
           onToggleFavorite={toggleFavorite}
           showFavoritesOnly={showFavoritesOnly}
@@ -102,6 +137,16 @@ function App() {
           isCategoryLoading={isCategoryLoading}
           error={error}
           sortKey={sortKey}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          startIndex={startIndex}
+          endIndex={endIndex}
+          onPageChange={goToPage}
+          onNextPage={nextPage}
+          onPrevPage={prevPage}
+          canGoNext={canGoNext}
+          canGoPrev={canGoPrev}
         />
       </div>
     </div>

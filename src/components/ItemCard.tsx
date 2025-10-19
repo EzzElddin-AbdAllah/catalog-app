@@ -32,12 +32,20 @@ const ItemCard = memo(
         style={style}
         {...attributes}
         {...listeners}
-        className={`p-4 bg-gray-800 rounded-lg hover:bg-gray-700 cursor-grab active:cursor-grabbing select-none ${
+        className={`p-4 bg-gray-800 rounded-lg hover:bg-gray-700 cursor-grab active:cursor-grabbing select-none h-40 flex flex-col ${
           isDragging ? "" : "transition"
         }`}>
-        <div className="flex items-start justify-between mb-2">
+        <div className="flex items-start justify-between flex-shrink-0 mb-2">
           <div className="flex items-start flex-1 gap-2">
-            <h3 className="text-lg font-semibold text-gray-100">{item.name}</h3>
+            <h3
+              className="overflow-hidden text-lg font-semibold text-gray-100"
+              style={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+              }}>
+              {item.name}
+            </h3>
           </div>
           <button
             onClick={(e) => {
@@ -45,7 +53,7 @@ const ItemCard = memo(
               onToggleFavorite(item.id);
             }}
             onMouseDown={(e) => e.stopPropagation()}
-            className={`text-2xl hover:scale-110 transition-transform cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 rounded ${
+            className={`text-2xl hover:scale-110 transition-transform cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 rounded flex-shrink-0 ${
               isFavorite ? "text-yellow-400" : "text-gray-500"
             }`}
             aria-label={
@@ -55,8 +63,10 @@ const ItemCard = memo(
             {isFavorite ? "★" : "☆"}
           </button>
         </div>
-        <p className="mb-2 text-sm text-gray-400">{item.category}</p>
-        <div className="flex items-center justify-between">
+        <p className="flex-shrink-0 mb-2 text-sm text-gray-400">
+          {item.category}
+        </p>
+        <div className="flex items-center justify-between flex-shrink-0 mt-auto">
           <span className="text-xl font-medium text-blue-400">
             ${item.price.toFixed(2)}
           </span>
