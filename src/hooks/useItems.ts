@@ -18,10 +18,8 @@ export const useItems = (): UseItemsReturn => {
       setError(null);
 
       try {
-        // Random delay between 1-3 seconds
         const delay = Math.floor(Math.random() * 2000) + 1000;
 
-        // Fetch data and wait for delay simultaneously
         const [response] = await Promise.all([
           fetch("/src/data/items.json"),
           new Promise((resolve) => setTimeout(resolve, delay)),
@@ -47,4 +45,3 @@ export const useItems = (): UseItemsReturn => {
 
   return { items, isLoading, error };
 };
-
