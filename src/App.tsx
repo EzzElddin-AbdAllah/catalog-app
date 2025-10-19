@@ -1,21 +1,25 @@
 import { useCallback, useMemo, useState } from "react";
 import CatalogHeader from "./components/CatalogHeader";
 import CatalogMain from "./components/CatalogMain";
+import SettingsModal from "./components/SettingsModal";
 import { useDragAndDrop } from "./hooks/useDragAndDrop";
 import { useFavorites } from "./hooks/useFavorites";
 import { useItems } from "./hooks/useItems";
 import { usePagination } from "./hooks/usePagination";
 import { useSearch } from "./hooks/useSearch";
+import { useSettings } from "./hooks/useSettings";
 import { useSort } from "./hooks/useSort";
 import type { Item } from "./types/Item";
 
 function App() {
-  const { items, isLoading, error } = useItems();
+  const { settings, updateSettings } = useSettings();
+  const { items, isLoading, error } = useItems({ settings });
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortKey, setSortKey] = useState<"price" | "rating" | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [itemsOrder, setItemsOrder] = useState<Item[]>([]);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
 
   const { favorites, toggleFavorite } = useFavorites();
 
@@ -30,6 +34,7 @@ function App() {
   } = useSearch({
     items: currentItems,
     selectedCategory,
+    settings,
   });
 
   const categories = Array.from(new Set(items.map((item) => item.category)));
@@ -107,6 +112,14 @@ function App() {
     setShowFavoritesOnly(!showFavoritesOnly);
   }, [showFavoritesOnly]);
 
+  const handleOpenSettings = useCallback(() => {
+    setIsSettingsModalOpen(true);
+  }, []);
+
+  const handleCloseSettings = useCallback(() => {
+    setIsSettingsModalOpen(false);
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-900">
       <div className="container px-4 py-8 mx-auto">
@@ -122,6 +135,7 @@ function App() {
           onClearSort={handleClearSort}
           showFavoritesOnly={showFavoritesOnly}
           onToggleFavorites={handleToggleFavorites}
+          onOpenSettings={handleOpenSettings}
         />
 
         <CatalogMain
@@ -147,6 +161,13 @@ function App() {
           onPrevPage={prevPage}
           canGoNext={canGoNext}
           canGoPrev={canGoPrev}
+        />
+
+        <SettingsModal
+          isOpen={isSettingsModalOpen}
+          onClose={handleCloseSettings}
+          settings={settings}
+          onSettingsChange={updateSettings}
         />
       </div>
     </div>

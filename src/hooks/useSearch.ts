@@ -1,9 +1,16 @@
 import { useState, useEffect, useMemo } from "react";
 import type { Item } from "../types/Item";
 
+interface Settings {
+  searchDelayEnabled: boolean;
+  categoryDelayEnabled: boolean;
+  dataLoadingDelayEnabled: boolean;
+}
+
 interface UseSearchProps {
   items: Item[];
   selectedCategory: string;
+  settings?: Settings;
 }
 
 interface UseSearchReturn {
@@ -17,6 +24,7 @@ interface UseSearchReturn {
 export const useSearch = ({
   items,
   selectedCategory,
+  settings,
 }: UseSearchProps): UseSearchReturn => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
@@ -32,7 +40,9 @@ export const useSearch = ({
     }
 
     setIsSearching(true);
-    const delay = Math.floor(Math.random() * 2000) + 1000;
+
+    const shouldDelay = settings?.searchDelayEnabled !== false;
+    const delay = shouldDelay ? Math.floor(Math.random() * 2000) + 1000 : 0;
 
     const timer = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery);
@@ -40,7 +50,7 @@ export const useSearch = ({
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, settings?.searchDelayEnabled]);
 
   useEffect(() => {
     if (selectedCategory === debouncedCategory) {
@@ -48,7 +58,9 @@ export const useSearch = ({
     }
 
     setIsCategoryLoading(true);
-    const delay = Math.floor(Math.random() * 2000) + 1000;
+
+    const shouldDelay = settings?.categoryDelayEnabled !== false;
+    const delay = shouldDelay ? Math.floor(Math.random() * 2000) + 1000 : 0;
 
     const timer = setTimeout(() => {
       setDebouncedCategory(selectedCategory);
@@ -56,7 +68,7 @@ export const useSearch = ({
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [selectedCategory, debouncedCategory]);
+  }, [selectedCategory, debouncedCategory, settings?.categoryDelayEnabled]);
 
   const filteredItems = useMemo(() => {
     return items.filter((item: Item) => {

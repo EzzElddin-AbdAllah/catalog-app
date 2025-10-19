@@ -16,6 +16,7 @@ interface CatalogHeaderProps {
   onClearSort: () => void;
   showFavoritesOnly: boolean;
   onToggleFavorites: () => void;
+  onOpenSettings: () => void;
 }
 
 const CatalogHeader = memo(
@@ -31,10 +32,19 @@ const CatalogHeader = memo(
     onClearSort,
     showFavoritesOnly,
     onToggleFavorites,
+    onOpenSettings,
   }: CatalogHeaderProps) => {
     return (
       <header className="mb-8">
-        <h1 className="mb-6 text-3xl font-bold text-gray-100">Catalog App</h1>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-bold text-gray-100">Catalog App</h1>
+          <button
+            onClick={onOpenSettings}
+            className="px-4 py-2 text-gray-200 transition bg-gray-700 rounded-md outline-none hover:bg-gray-600 focus:ring-2 focus:ring-blue-500"
+            aria-label="Open settings">
+            ⚙️ Settings
+          </button>
+        </div>
 
         {/* Search and Filters */}
         <div className="p-4 space-y-4 bg-gray-800 rounded-lg shadow-lg">
