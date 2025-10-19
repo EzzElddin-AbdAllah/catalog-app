@@ -4,12 +4,15 @@ import FavoritesToggle from "./components/FavoritesToggle";
 import ItemList from "./components/ItemList";
 import SearchBar from "./components/SearchBar";
 import SortControls from "./components/SortControls";
-import type { Item } from "./types/Item";
+import { useItems } from "./hooks/useItems";
 
 type SortKey = "price" | "rating" | null;
 type SortDirection = "asc" | "desc";
 
 function App() {
+  // Fetch items with custom hook
+  const { items, isLoading, error } = useItems();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortKey, setSortKey] = useState<SortKey>(null);
@@ -17,11 +20,8 @@ function App() {
   const [favorites, setFavorites] = useState<Set<number>>(new Set());
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
 
-  // Placeholder categories - will be populated from data
-  const categories = ["Electronics", "Home", "Outdoors", "Sports"];
-
-  // Placeholder items array - will be populated from fetch
-  const items: Item[] = [];
+  // Extract unique categories from items
+  const categories = Array.from(new Set(items.map((item) => item.category)));
 
   const handleToggleFavorite = (id: number) => {
     const newFavorites = new Set(favorites);
@@ -83,11 +83,27 @@ function App() {
 
         {/* Items Grid */}
         <main>
-          <ItemList
-            items={items}
-            favorites={favorites}
-            onToggleFavorite={handleToggleFavorite}
-          />
+          {/* Error State */}
+          {error && (
+            <div className="bg-red-900/20 border border-red-500 text-red-400 px-4 py-3 rounded-lg mb-4">
+              <p className="font-medium">Error loading items</p>
+              <p className="text-sm">{error}</p>
+            </div>
+          )}
+
+          {/* Loading State */}
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-12">
+              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+              <p className="text-gray-400 text-lg">Loading items...</p>
+            </div>
+          ) : (
+            <ItemList
+              items={items}
+              favorites={favorites}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          )}
         </main>
       </div>
     </div>
