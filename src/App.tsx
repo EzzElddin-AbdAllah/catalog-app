@@ -95,16 +95,19 @@ function App() {
               {[...Array(8)].map((_, i) => (
                 <div
                   key={i}
-                  className="bg-gray-800 rounded-lg p-4 animate-pulse"
+                  className="bg-gray-800 rounded-lg p-4 hover:bg-gray-700 transition animate-pulse"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <div className="h-6 bg-gray-700 rounded w-3/4"></div>
-                    <div className="h-6 w-6 bg-gray-700 rounded"></div>
+                    <div className="h-7 bg-gray-700 rounded w-3/4"></div>
+                    <div className="h-8 w-8 bg-gray-700 rounded"></div>
                   </div>
                   <div className="h-4 bg-gray-700 rounded w-1/2 mb-2"></div>
                   <div className="flex justify-between items-center">
                     <div className="h-6 bg-gray-700 rounded w-20"></div>
-                    <div className="h-4 bg-gray-700 rounded w-12"></div>
+                    <div className="flex items-center">
+                      <div className="h-4 w-4 bg-gray-700 rounded mr-1"></div>
+                      <div className="h-4 bg-gray-700 rounded w-8"></div>
+                    </div>
                   </div>
                 </div>
               ))}
