@@ -4,6 +4,7 @@ import FavoritesToggle from "./components/FavoritesToggle";
 import ItemList from "./components/ItemList";
 import SearchBar from "./components/SearchBar";
 import SortControls from "./components/SortControls";
+import { useFavorites } from "./hooks/useFavorites";
 import { useItems } from "./hooks/useItems";
 import { useSearch } from "./hooks/useSearch";
 import { useSort } from "./hooks/useSort";
@@ -13,8 +14,9 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortKey, setSortKey] = useState<"price" | "rating" | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
-  const [favorites, setFavorites] = useState<Set<number>>(new Set());
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+
+  const { favorites, toggleFavorite } = useFavorites();
 
   const {
     searchQuery,
@@ -35,16 +37,6 @@ function App() {
     sortDirection,
   });
 
-  const handleToggleFavorite = (id: number) => {
-    const newFavorites = new Set(favorites);
-    if (newFavorites.has(id)) {
-      newFavorites.delete(id);
-    } else {
-      newFavorites.add(id);
-    }
-    setFavorites(newFavorites);
-  };
-
   const handleSort = (key: "price" | "rating") => {
     if (sortKey === key) {
       setSortDirection(sortDirection === "asc" ? "desc" : "asc");
@@ -61,13 +53,13 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-900">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container px-4 py-8 mx-auto">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-100 mb-6">Catalog App</h1>
+          <h1 className="mb-6 text-3xl font-bold text-gray-100">Catalog App</h1>
 
           {/* Search and Filters */}
-          <div className="bg-gray-800 rounded-lg shadow-lg p-4 space-y-4">
-            <div className="flex flex-col sm:flex-row gap-4">
+          <div className="p-4 space-y-4 bg-gray-800 rounded-lg shadow-lg">
+            <div className="flex flex-col gap-4 sm:flex-row">
               <div className="flex-1">
                 <SearchBar value={searchQuery} onChange={setSearchQuery} />
               </div>
@@ -78,7 +70,7 @@ function App() {
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <SortControls
                 sortKey={sortKey}
                 sortDirection={sortDirection}
@@ -97,7 +89,7 @@ function App() {
         <main>
           {/* Error State */}
           {error && (
-            <div className="bg-red-900/20 border border-red-500 text-red-400 px-4 py-3 rounded-lg mb-4">
+            <div className="px-4 py-3 mb-4 text-red-400 border border-red-500 rounded-lg bg-red-900/20">
               <p className="font-medium">Error loading items</p>
               <p className="text-sm">{error}</p>
             </div>
@@ -105,22 +97,21 @@ function App() {
 
           {/* Loading State */}
           {isLoading || isSearching || isCategoryLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {[...Array(8)].map((_, i) => (
                 <div
                   key={i}
-                  className="bg-gray-800 rounded-lg p-4 transition animate-pulse"
-                >
-                  <div className="flex justify-between items-start my-2">
-                    <div className="h-7 bg-gray-700 rounded w-3/4"></div>
-                    <div className="h-8 w-8 bg-gray-700 rounded"></div>
+                  className="p-4 transition bg-gray-800 rounded-lg animate-pulse">
+                  <div className="flex items-start justify-between my-2">
+                    <div className="w-3/4 bg-gray-700 rounded h-7"></div>
+                    <div className="w-8 h-8 bg-gray-700 rounded"></div>
                   </div>
-                  <div className="h-4 bg-gray-700 rounded w-1/2 mb-2"></div>
-                  <div className="flex justify-between items-center">
-                    <div className="h-6 bg-gray-700 rounded w-20"></div>
+                  <div className="w-1/2 h-4 mb-2 bg-gray-700 rounded"></div>
+                  <div className="flex items-center justify-between">
+                    <div className="w-20 h-6 bg-gray-700 rounded"></div>
                     <div className="flex items-center">
-                      <div className="h-4 w-4 bg-gray-700 rounded mr-1"></div>
-                      <div className="h-4 bg-gray-700 rounded w-8"></div>
+                      <div className="w-4 h-4 mr-1 bg-gray-700 rounded"></div>
+                      <div className="w-8 h-4 bg-gray-700 rounded"></div>
                     </div>
                   </div>
                 </div>
@@ -130,7 +121,8 @@ function App() {
             <ItemList
               items={sortedItems}
               favorites={favorites}
-              onToggleFavorite={handleToggleFavorite}
+              onToggleFavorite={toggleFavorite}
+              showFavoritesOnly={showFavoritesOnly}
             />
           )}
         </main>
